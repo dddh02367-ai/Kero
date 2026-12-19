@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حقك عليا ينور عيني</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+        body.unlocked {
+            justify-content: flex-start;
+        }
+
+        /* شاشة الباسورد */
+        .lock-screen {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 20px;
+            padding: 35px 25px;
+            text-align: center;
+            width: 100%;
+            max-width: 390px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .lock-screen h2 {
+            margin-bottom: 10px;
+            font-size: 1.45rem;
+            color: #ffb3c1;
+        }
+
+        .lock-screen p {
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: #ddd;
+        }
+
+        .lock-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 14px;
+            direction: ltr;
+        }
+
+        .lock-input:focus {
+            border-color: #e94560;
+        }
+
+        .lock-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #e94560;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .lock-btn:hover {
+            background: #d63651;
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .shake {
+            animation: shakeAnim 0.35s ease;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* المحتوى الرئيسي */
+        .container {
+            max-width: 750px;
+            width: 100%;
+            text-align: center;
+            display: none;
+        }
+
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 16px;
+            padding: 25px;
+            font-size: 1.15rem;
+            line-height: 2;
+            text-align: right;
+            min-height: 180px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 15px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 20px;
+            background-color: #e94560;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+            margin-right: 3px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .btn-skip {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #eee;
+            padding: 7px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* الطيارة والقماشة */
+        .plane-container {
+            position: relative;
+            width: 100%;
+            height: 95px;
+            overflow: hidden;
+            margin: 15px 0 25px;
+            display: none;
+        }
+
+        .plane-wrapper {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            top: 22px;
+            left: -420px;
+        }
+
+        .plane-wrapper.fly {
+            animation: flyAcross 8s linear forwards;
+        }
+
+        @keyframes flyAcross {
+            0% { left: -420px; }
+            100% { left: 110%; }
+        }
+
+        .plane-icon {
+            font-size: 2.3rem;
+            margin-right: 4px;
+            z-index: 2;
+        }
+
+        .rope {
+            width: 26px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .banner {
+            background: #e94560;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.45);
+            border-left: 3px dashed rgba(255, 255, 255, 0.6);
+        }
+
+        /* باقي الصفحة */
+        .after-message {
+            display: none;
+        }
+
+        .counter-box {
+            background: rgba(233, 69, 96, 0.16);
+            border: 1px solid #e94560;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0 30px;
+        }
+
+        .counter-box h3 {
+            margin-bottom: 14px;
+            color: #ffb3c1;
+            font-size: 1.1rem;
+        }
+
+        .timer {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .time-unit {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 10px 16px;
+            border-radius: 10px;
+            min-width: 75px;
+        }
+
+        .time-unit span {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #ff758f;
+        }
+
+        .time-unit small {
+            font-size: 0.8rem;
+            color: #ddd;
+        }
+
+        .cards-title {
+            margin: 20px 0 18px;
+            font-size: 1.25rem;
+            color: #ffb3c1;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .flip-card {
+            height: 175px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .flip-card-front {
+            background: linear-gradient(135deg, #0f3460, #533483);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .flip-card-front h4 {
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+        }
+
+        .flip-card-front p {
+            font-size: 0.85rem;
+            color: #ddd;
+        }
+
+        .flip-card-back {
+            background: #e94560;
+            color: #fff;
+            transform: rotateY(180deg);
+            font-size: 0.98rem;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .footer-apology {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #ffb3c1;
+            margin-top: 15px;
+            padding-bottom: 35px;
+            text-shadow: 0 0 15px rgba(233, 69, 96, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة الباسورد -->
+    <div class="lock-screen" id="lockScreen">
+        <h2>اكتبي الباسورد عشان تفتح 💌</h2>
+        <p>الرسالة دي ليكي إنتي بس</p>
+        <input type="text" id="passwordInput" class="lock-input" placeholder="اكتبي soree" autocomplete="off">
+        <button type="button" class="lock-btn" id="unlockBtn">دخول</button>
+        <div class="error-msg" id="errorMsg">الباسورد غلط، جربي تاني!</div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container" id="mainContainer">
+        <!-- 1. سطر الأوديو المتبدل -->
+        <audio id="bgMusic" src="sorry.mp3#t=50" preload="auto"></audio>
+
+        <div class="message-box">
+            <span id="typewriter"></span><span class="cursor" id="cursor"></span>
+        </div>
+
+        <div class="controls-bar">
+            <button type="button" class="btn-skip" id="skipBtn">تخطي الكتابة</button>
+            <button type="button" class="btn-skip" id="musicBtn">▶️ تشغيل الأغنية</button>
+            <button type="button" class="btn-skip" id="jump50Btn">⏭️ من ث 50</button>
+        </div>
+
+        <!-- الطيارة والقماشة -->
+        <div class="plane-container" id="planeContainer">
+            <div class="plane-wrapper" id="planeWrapper">
+                <div class="banner">خلاص ينور عيني حقك عليا ❤️</div>
+                <div class="rope"></div>
+                <div class="plane-icon">✈️</div>
+            </div>
+        </div>
+
+        <!-- العداد والكروت والخاتمة -->
+        <div class="after-message" id="afterMessage">
+            <div class="counter-box">
+                <h3>بقالنا سوا من يوم 13 نوفمبر</h3>
+                <div class="timer">
+                    <div class="time-unit"><span id="days">0</span><small>يوم</small></div>
+                    <div class="time-unit"><span id="hours">0</span><small>ساعة</small></div>
+                    <div class="time-unit"><span id="minutes">0</span><small>دقيقة</small></div>
+                    <div class="time-unit"><span id="seconds">0</span><small>ثانية</small></div>
+                </div>
+            </div>
+
+            <h3 class="cards-title">وعودي ليكي (اضغطي على كل كرت)</h3>
+            <div class="cards-grid">
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h4>الوعد الأول</h4>
+                            <p>اضغطي عشان تفتحيه 💌</p>
+                        </div>
+                        <div class="flip-card-back">
+                            كنت وعدك إني مش هسيبك مهما حصل، وفعلاً مسبتكيش.. أنا كنت بجس نبض عشان نظبط الدنيا سوا.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h4>الوعد التاني</h4>
+                            <p>اضغطي عشان تفتحيه 💌</p>
+                        </div>
+                        <div class="flip-card-back">
+                            وعد إني هسافرلك وهقعد معاكي.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h4>الوعد التالت</h4>
+                            <p>اضغطي عشان تفتحيه 💌</p>
+                        </div>
+                        <div class="flip-card-back">
+                            أنا جنبك وسندك دايماً.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h4>الوعد الرابع</h4>
+                            <p>اضغطي عشان تفتحيه 💌</p>
+                        </div>
+                        <div class="flip-card-back">
+                            هكلم أبوكي مهما حصل.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-apology">آسف ينور عيني ❤️</div>
+        </div>
+    </div>
+
+    <script>
+        const START_SONG_SECOND = 50;
+        const messageText = `بصي هقولك اخر حاجه ووعد بعد الكلام ده لو متقبلتوش مش هتشوفيني في حياتك تاني الا لو محتجاني هقف جنبك وهسندك من بعد ربنا وابوكي ومش هتكلم تاني من حقكك ينور عيني تزعلي ومن حقك ده كلو بس انا برضو تعذريني لمه القي معمله منك كده ومكنتش صريحه معايا من الاول انك تقوليلي الاسباب انك تعمليني كده والزعل الي كنت فيه انا قولتلك عيز فرصه اخيرا زي منا قولتلك انتي ع تكه انا كمان ع تكه فا بقولك اسف انا وغلات ربنا عمري متزليت ع بنت بي المزله دي حته لو انا غلطان تنفلق نصين ولا يفرقلي بس انتي غير ورا شاشات بس غير بجد مش عارف لي ولله اني بعمل كده بس الي اعرفو مش عيز اخسرك`;
+
+        const lockScreen = document.getElementById('lockScreen');
+        const passwordInput = document.getElementById('passwordInput');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const errorMsg = document.getElementById('errorMsg');
+        const mainContainer = document.getElementById('mainContainer');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        const jump50Btn = document.getElementById('jump50Btn');
+        const typewriterEl = document.getElementById('typewriter');
+        const cursorEl = document.getElementById('cursor');
+        const skipBtn = document.getElementById('skipBtn');
+        const planeContainer = document.getElementById('planeContainer');
+        const planeWrapper = document.getElementById('planeWrapper');
+        const afterMessage = document.getElementById('afterMessage');
+
+        let index = 0;
+        let typingInterval = null;
+        let isFinished = false;
+        let isPlaying = false;
+        let didInitialSeek = false;
+
+        function setSongTo50() {
+            try {
+                if (!bgMusic.duration || START_SONG_SECOND < bgMusic.duration) {
+                    bgMusic.currentTime = START_SONG_SECOND;
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        // 2. دالة seekAndPlaySong الجديدة
+        function seekAndPlaySong() {
+            didInitialSeek = false;
+
+            const trySeek = () => {
+                if (setSongTo50()) {
+                    didInitialSeek = true;
+                }
+            };
+
+            bgMusic.addEventListener('loadedmetadata', trySeek, { once: true });
+            bgMusic.addEventListener('canplay', () => {
+                if (!didInitialSeek) trySeek();
+            }, { once: true });
+
+            bgMusic.addEventListener('playing', () => {
+                if (!didInitialSeek && bgMusic.currentTime < START_SONG_SECOND - 1) {
+                    setTimeout(() => {
+                        if (setSongTo50()) didInitialSeek = true;
+                    }, 120);
+                }
+            }, { once: true });
+
+            trySeek();
+
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                musicBtn.textContent = '⏸️ إيقاف الأغنية';
+                if (!didInitialSeek) {
+                    setTimeout(() => {
+                        if (setSongTo50()) didInitialSeek = true;
+                    }, 250);
+                }
+            }).catch(() => {
+                isPlaying = false;
+                musicBtn.textContent = '▶️ تشغيل الأغنية';
+            });
+        }
+
+        // 3. إعادة التشغيل من الثانية 50 عند الانتهاء
+        bgMusic.addEventListener('ended', () => {
+            bgMusic.currentTime = START_SONG_SECOND;
+            bgMusic.play();
+        });
+
+        jump50Btn.addEventListener('click', () => {
+            setSongTo50();
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                musicBtn.textContent = '⏸️ إيقاف الأغنية';
+            }).catch(() => {});
+        });
+
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                isPlaying = false;
+                musicBtn.textContent = '▶️ تشغيل الأغنية';
+            } else {
+                bgMusic.play().then(() => {
+                    isPlaying = true;
+                    musicBtn.textContent = '⏸️ إيقاف الأغنية';
+                    if (bgMusic.currentTime < 2 && !didInitialSeek) {
+                        setTimeout(() => {
+                            if (setSongTo50()) didInitialSeek = true;
+                        }, 150);
+                    }
+                }).catch(() => {});
+            }
+        });
+
+        function checkPassword() {
+            const val = passwordInput.value.trim().toLowerCase();
+            if (val === 'soree') {
+                lockScreen.style.display = 'none';
+                document.body.classList.add('unlocked');
+                mainContainer.style.display = 'block';
+                seekAndPlaySong();
+                startTyping();
+            } else {
+                errorMsg.style.display = 'block';
+                lockScreen.classList.remove('shake');
+                void lockScreen.offsetWidth;
+                lockScreen.classList.add('shake');
+            }
+        }
+
+        unlockBtn.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+
+        function startTyping() {
+            clearInterval(typingInterval);
+            typingInterval = setInterval(() => {
+                if (index < messageText.length) {
+                    typewriterEl.textContent += messageText.charAt(index);
+                    index++;
+                } else {
+                    finishTyping();
+                }
+            }, 45);
+        }
+
+        skipBtn.addEventListener('click', () => {
+            clearInterval(typingInterval);
+            typewriterEl.textContent = messageText;
+            finishTyping();
+        });
+
+        function finishTyping() {
+            if (isFinished) return;
+            isFinished = true;
+            clearInterval(typingInterval);
+            cursorEl.style.display = 'none';
+            skipBtn.style.display = 'none';
+
+            planeContainer.style.display = 'block';
+            planeWrapper.classList.remove('fly');
+            void planeWrapper.offsetWidth;
+            planeWrapper.classList.add('fly');
+
+            afterMessage.style.display = 'block';
+            updateCounter();
+        }
+
+        function updateCounter() {
+            const now = new Date();
+            let startYear = now.getFullYear();
+            let startDate = new Date(startYear, 10, 13, 0, 0, 0);
+
+            if (now < startDate) {
+                startDate = new Date(startYear - 1, 10, 13, 0, 0, 0);
+            }
+
+            const diff = Math.max(0, now - startDate);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+        }
+
+        setInterval(updateCounter, 1000);
+    </script>
+</body>
+</html>
